@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided yoga flow</title>
+<meta name="claude:search" content="A follow-along yoga class player that builds a coherent session of 40 to 90 minutes for beginner, intermediate or advanced level, from warm-up and sun salutations through standing, balance and core work to deep stretches and a cool-down with relaxation. A countdown ring frames a flat illustration of a yogi in each pose, with cues, easier options or challenges, spoken pose names, chimes and a full-screen mode with a list that follows along. Works on phones and desktops, like a guided yoga app or workout interval timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--leg:light-dark(#2f5f78,#5f9cb9);--legf:light-dark(#234a5e,#467f99);--bg:light-dark(#ffffff,#16110d);--ink:light-dark(#22160d,#f6ede3);--sun:light-dark(#f4a62a,#3a2614);--sunink:light-dark(#22160d,#fbe6c6);--soft:light-dark(#f3ece4,#241b15);--mute:light-dark(#6d5c4f,#b8a596);--acc:#e2462b;--str:#3f7fbf;--bal:#c48a12;--pow:#e2462b;--rest:#8a7a6c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;margin:0;font-weight:600}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fig .sk{fill:#d9a17b}.fig .skf{fill:#b37d58}.fig .lg{fill:var(--leg)}.fig .lgf{fill:var(--legf)}.fig .sh{fill:#e2674c}.fig .hr,.fig .eye{fill:#3b2417}
+.fig .mat{fill:#c98bb0}.fig .mt{opacity:.45}.fig .shd{fill:#000;opacity:.14}.fig .blk{fill:#c99d63}.fig .wl{fill:light-dark(#e3d6c5,#4d3c30)}.fig .strap{fill:none;stroke:#7a5638;stroke-width:1.3;stroke-linecap:round}.fig .fl{stroke:currentColor;stroke-width:1;opacity:.18}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#player{background:var(--sun);color:var(--sunink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(24px,4vw,40px)}
+#setup{position:relative}
+#setup summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:99px;border:2px solid var(--sunink);font-weight:600;font-size:15px}
+#setup summary::-webkit-details-marker{display:none}
+#setup summary::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+#setup[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+#setup summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.setp{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(560px,calc(100vw - 32px));display:grid;gap:14px;padding:18px;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.grp{display:grid;gap:6px}
+.grp>span{font-size:14px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:52px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.setp small,.setp .sn{font-size:14px;color:var(--mute);margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"vis hd" "vis cue" "vis ctl" "vis opts" "vis next";column-gap:clamp(20px,4vw,56px);align-content:center}
+.vis{grid-area:vis;align-self:center;display:grid;justify-items:center;gap:4px}
+.hd{grid-area:hd;align-self:end}.cuebox{grid-area:cue}.ctl{grid-area:ctl}.opts{grid-area:opts}#next{grid-area:next}
+.ring{position:relative;width:min(100%,400px);aspect-ratio:1}
+#rs{width:100%;height:100%;transform:rotate(-90deg)}
+#rs circle{fill:none;stroke-width:12}
+#trk{stroke:color-mix(in srgb,var(--sunink) 14%,transparent)}
+#arc{stroke:var(--sunink);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.disc{position:absolute;inset:9%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--bg) 60%,var(--sun));display:grid;place-items:center}
+#fig{width:90%;height:90%;color:var(--sunink)}
+.cap{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:30px;margin-top:6px;text-align:center}
+#view{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--sunink) 12%,transparent);white-space:nowrap}
+#step{font-size:18px;font-weight:600}
+#step:empty{display:none}
+.fig .mk circle{fill:#fff;stroke:#3b2417;stroke-width:1.1}.fig .mk text{fill:#3b2417;font:700 7.5px Outfit,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.clk{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;justify-content:center}
+#clock{font-size:clamp(52px,8vw,80px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+#side{font-size:20px;font-weight:600}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;color:#fff}
+#sec{font-size:16px;margin:0 0 8px}
+#name{font-size:clamp(32px,5vw,52px);margin:8px 0 2px}
+#skt{font-size:18px;margin:0 0 14px;opacity:.8;font-style:italic}
+#cue{font-size:18px;margin:0 0 14px;max-width:60ch}
+#tip{font-size:16px;font-weight:500;margin:0 0 18px;padding-left:12px;border-left:3px solid var(--sunink);max-width:60ch}
+#tip:empty{display:none}
+#tip b{font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.ctl>div{display:flex;gap:10px;flex-wrap:wrap}
+.ctl button{min-height:48px;min-width:48px;padding:0 18px;border-radius:99px;border:2px solid var(--sunink);background:transparent;color:var(--sunink);font-weight:600;font-size:16px}
+.ctl #play{background:var(--sunink);color:var(--sun);min-width:120px}
+.opts{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:12px;font-size:16px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--acc)}
+#vmsg{flex-basis:100%;margin:0;font-size:15px;font-weight:500}
+.gapg{flex-basis:100%;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:4px}
+.gapg>span{font-weight:600}
+.seg.pl button{min-height:44px;border-color:var(--sunink);color:var(--sunink)}
+.seg.pl button[aria-pressed=true]{background:var(--sunink);color:var(--sun)}
+#upnext{position:absolute;top:9%;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;display:none}
+#player.prep #upnext{display:block}
+#player.prep #arc{stroke:var(--acc)}
+#prepbox{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin-top:2px}
+#prepbox[hidden]{display:none}
+#preptxt{font-size:17px;font-weight:600}
+#gonow{min-height:48px;padding:0 24px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+#vmsg:empty{display:none}
+#next{margin-top:14px;font-size:16px}
+#next b{font-weight:600}
+.bar{display:flex;gap:3px;height:14px;margin-top:28px;border-radius:7px;overflow:hidden}
+.bar div{position:relative;background:color-mix(in srgb,var(--sunink) 16%,transparent)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sunink)}
+.barl{display:flex;gap:3px;margin-top:6px;font-size:13px}
+.barl span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  #player.band{padding-block:12px 18px}
+  .top{margin-bottom:10px}.top h1{font-size:21px}
+  #setup{flex-basis:100%}#setup summary{min-height:40px;padding:0 12px;font-size:14px;width:max-content}
+  .setp{position:static;width:auto;margin-top:8px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  .seg button{min-width:48px;padding:0 10px}
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"hd" "vis" "ctl" "next" "cue" "opts";row-gap:8px}
+  #sec{font-size:14px;margin:0 0 2px;display:inline}
+  .hd .tag{font-size:12px;padding:1px 9px;margin-left:6px;vertical-align:1px}
+  #name{font-size:27px;margin:4px 0 0}
+  #skt{font-size:15px;margin:0}
+  .ring{width:min(78vw,40vh,330px)}
+  .cap{min-height:26px;margin-top:2px}#step{font-size:16px}
+  #clock{font-size:46px}#side{font-size:17px}
+  .ctl>div{width:100%;flex-wrap:nowrap}
+  .ctl .mainc #play{flex:1}
+  .ctl .morec button{flex:1;min-height:44px;font-size:15px}
+  #next{margin:0;font-size:15px}
+  #cue{font-size:16px;margin:6px 0 10px}#tip{font-size:15px;margin-bottom:6px}
+  .barl{display:none}.bar{margin-top:16px;height:10px}
+  #gonow{flex:1;max-width:240px}
+}
+</style>
+<div id="app">
+<section id="player" class="band"><div class="wrap">
+  <div class="top">
+    <h1 id="title">Yoga flow</h1>
+    <details id="setup"><summary id="sum">Session</summary>
+      <div class="setp">
+        <div class="grp"><span>Length</span><div class="seg" id="lenSeg"></div></div>
+        <div class="grp"><span>Level</span><div class="seg" id="levSeg"></div></div>
+        <div class="grp"><span>Pose choice</span><div class="seg"><button id="std">Standard</button><button id="shuf">New variation</button></div><small id="varNote"></small></div>
+        <p class="sn">The order always runs from warm-up to cool-down. Changing a setting starts the session from the beginning.</p>
+      </div>
+    </details>
+  </div>
+  <div class="stage">
+    <div class="hd">
+      <p id="sec"></p><span id="tag" class="tag"></span>
+      <h2 id="name"></h2>
+      <p id="skt"></p>
+    </div>
+    <div class="vis">
+      <div class="ring">
+        <svg id="rs" viewBox="0 0 200 200" aria-hidden="true"><circle id="trk" cx="100" cy="100" r="92"/><circle id="arc" cx="100" cy="100" r="92"/></svg>
+        <div class="disc"><svg id="fig" class="fig" viewBox="-62 -106 124 114" role="img" aria-label="Pose illustration"></svg><span id="upnext">Up next</span></div>
+      </div>
+      <div class="cap"><span id="view"></span><b id="step"></b></div>
+      <div class="clk"><div id="clock">0:00</div><div id="side"></div></div>
+      <div id="prepbox" hidden><span id="preptxt"></span><button id="gonow">Start now</button></div>
+    </div>
+    <div class="cuebox"><p id="cue"></p><p id="tip"></p></div>
+    <div class="ctl">
+      <div class="mainc"><button id="prev" aria-label="Previous pose">&#9664;&#9664;</button><button id="play">Start</button><button id="nxt" aria-label="Next pose">&#9654;&#9654;</button></div>
+      <div class="morec"><button id="rst">Restart</button><button id="fs">Full screen</button></div>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="chime" checked> Chime on change</label>
+      <label><input type="checkbox" id="voice"> Speak pose names</label>
+      <div class="gapg"><span>Between poses</span><div class="seg pl" id="gapSeg"></div></div>
+      <p id="vmsg" role="status"></p>
+    </div>
+    <p id="next"></p>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="barl" id="barl"></div>
+  <div class="meta"><span id="el"></span><span id="left"></span></div>
+</div></section>
+
+<style>
+#seq h2{font-size:clamp(26px,3.5vw,36px);margin-bottom:6px}
+#seq>.wrap>p{color:var(--mute);margin:0 0 24px;max-width:70ch}
+#seq>.wrap>p.key{margin-bottom:10px}
+.sec{margin-top:28px}
+.sec h3{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:20px;font-weight:600;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.sec h3 span{font-weight:400;color:var(--mute);font-size:16px}
+.cols{columns:2 420px;column-gap:40px}
+ol{list-style:none;margin:0;padding:0}
+li{break-inside:avoid}
+li button{position:relative;overflow:hidden;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;color:var(--ink)}
+li button:hover{background:var(--soft)}
+li button.on{background:var(--sun);color:var(--sunink)}
+li button.on::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--p,0%);background:var(--sunink)}
+li button.done{opacity:.5}
+.th{width:64px;height:50px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.sm{width:9px;height:9px;margin-right:5px}
+.pn{font-weight:600;font-size:17px}
+.ps{display:block;font-size:14px;color:var(--mute)}
+li button.on .ps{color:inherit;opacity:.8}
+.pt{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);white-space:nowrap;text-align:right}
+li button.on .pt{color:inherit}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin-bottom:6px}
+.legend span{display:flex;align-items:center;gap:8px}
+.note{font-size:14px;color:var(--mute);margin-top:32px;max-width:75ch}
+@media(max-width:640px){
+  li button{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:6px 6px}
+  .th{width:52px;height:42px}
+  .pn{font-size:16px}.pt{font-size:14px;white-space:normal;max-width:70px}
+}
+#app.full{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);background:var(--bg)}
+#app.full #player{display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-height:0;padding:3vh 3vw}
+#app.full #player .wrap{width:100%}
+#app.full .top{display:none}
+#app.full .ring{width:min(100%,420px,52vh)}
+#app.full #seq{overflow-y:auto;min-height:0;padding:20px 16px 45vh}
+#app.full #seq h2{font-size:24px}
+#app.full #seq>.wrap>p,#app.full .note,#app.full .legend{display:none}
+#app.full .cols{columns:1}
+#app.full .sec{margin-top:18px}
+@media(max-width:760px){#app.full{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,26%)}#app.full #player{justify-content:flex-start;padding:12px 16px}#app.full .ring{width:min(66vw,32vh)}#app.full .opts{display:none}#app.full #seq{padding:10px 12px 20vh}#app.full #seq h2{display:none}}
+</style>
+<section id="seq" class="band"><div class="wrap">
+  <h2>The sequence</h2>
+  <p>Nine phases that build from breath to heat, test your balance at your warmest, then unwind into long stretches. The poses and hold times adapt to the length and level you choose, and the order always runs from warm-up to cool-down. Tap any pose to jump there. With a gap between poses, the next pose is already shown during the countdown, so you can move into it and press Start now. Times marked &ldquo;each side&rdquo; run right side first, then left; under the timer you&rsquo;ll see which limb leads, and a small R or L tag marks that limb in the drawing.</p>
+  <p class="key">In the drawings the yogi wears a coral top and blue leggings, so bare arms and covered legs are easy to tell apart. Each drawing is labelled side view, front view or seen from above; in side views the darker limbs are on the far side.</p>
+  <div class="legend"><span><i class="dot" style="background:var(--str)"></i>Stretch</span><span><i class="dot" style="background:var(--bal)"></i>Balance</span><span><i class="dot" style="background:var(--pow)"></i>Power</span><span><i class="dot" style="background:var(--rest)"></i>Breath &amp; rest</span></div>
+  <div id="list"></div>
+  <p class="note">Move within a range that feels strong but never sharp; back off or use a block, strap or wall whenever you need to. Skip inversions and deep backbends if you are pregnant or have back, neck or blood-pressure issues, and check with a doctor if unsure.</p>
+</div></section>
+</div>
+
+<script>
+{
+/*FIG*/
+// Pose skeleton angles in degrees (0 = right, 90 = up): torso, head, near upper arm, near forearm, far upper arm, far forearm, near thigh, near shin, far thigh, far shin
+const MT=[90,90,-84,-82,-96,-98,-90,-90,-90,-90],
+CH=[-10,-10,-20,-10,-20,-10,-35,180,-35,180],
+DD=[-45,-70,-46,-46,-46,-46,-120,-120,-120,-120],
+US=[95,100,100,102,96,98,-90,-90,-90,-90],
+FO=[-45,-65,-100,200,-100,200,-90,-90,-90,-90],
+HL=[30,25,-135,-135,-135,-135,-90,-90,-90,-90],
+PL=[22,22,-90,-90,-90,-90,202,202,202,202],
+CA=[13,13,195,-90,195,-90,193,193,193,193],
+UD=[50,70,-92,-92,-92,-92,185,185,185,185],
+CR=[55,60,70,72,66,68,-30,-110,-30,-110],
+W1=[90,95,92,95,96,98,-20,-90,-138,-138],
+SE=[90,90,-60,-30,-120,-150,10,190,170,-10],
+W1R=[90,95,96,98,92,95,-138,-138,-20,-90];
+const cap=(f,c)=>f.concat(c);
+const RD=Math.PI/180;
+const mv=(p,a,l)=>[p[0]+l*Math.cos(a*RD),p[1]-l*Math.sin(a*RD)];
+const viewOf=fl=>fl.includes("top")?"t":fl.includes("front")?"f":"s";
+const VN={s:"Side view",f:"Front view",t:"Seen from above"};
+const adiff=(x,y)=>Math.abs((((x-y)%360)+540)%360-180);
+function bones(a,view){
+  const H=[0,0],N=mv(H,a[0],26),C=mv(N,a[1],9);
+  let S1=N,S2=N,P1=H,P2=H;
+  if(view!=="s"){const u=a[0]-90;S1=mv(N,u,7);S2=mv(N,u,-7);P1=mv(H,u,4.5);P2=mv(H,u,-4.5)}
+  const e1=mv(S1,a[2],13),h1=mv(e1,a[3],12),e2=mv(S2,a[4],13),h2=mv(e2,a[5],12),k1=mv(P1,a[6],21),f1=mv(k1,a[7],21),k2=mv(P2,a[8],21),f2=mv(k2,a[9],21);
+  return{H,N,C,S1,S2,P1,P2,e1,h1,e2,h2,k1,f1,k2,f2};
+}
+function figSvg(a,fl,mir,main,mk){
+  const view=viewOf(fl),top=view==="t",b=bones(a,view);
+  b.t1=mv(b.h1,a[3],3);b.t2=mv(b.h2,a[5],3);
+  const RR={H:6,N:4,C:7.5,S1:3.4,S2:3.4,P1:4.5,P2:4.5,e1:2.4,e2:2.4,h1:2.3,h2:2.3,t1:1.8,t2:1.8,k1:3.4,k2:3.4,f1:2.1,f2:2.1};
+  const pts=Object.keys(RR).map(k=>[b[k],RR[k]]);
+  if(fl.includes("wall"))pts.push([[13,0],0]);
+  let x0=Math.min(...pts.map(([p,r])=>p[0]-r)),x1=Math.max(...pts.map(([p,r])=>p[0]+r)),y0=Math.min(...pts.map(([p,r])=>p[1]-r)),y1=Math.max(...pts.map(([p,r])=>p[1]+r));
+  const dx=-(x0+x1)/2,dy=top?-46-(y0+y1)/2:-y1+.3;
+  for(const k in b)b[k]=[b[k][0]+dx,b[k][1]+dy];
+  x0+=dx;x1+=dx;y0+=dy;y1+=dy;
+  const F=n=>n.toFixed(1),lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const circ=(p,r,c)=>`<circle class="${c}" cx="${F(p[0])}" cy="${F(p[1])}" r="${r}"/>`;
+  // tapered limb: a quad between two round ends of different radii
+  const seg=(p,q,r1,r2,c)=>{const ddx=q[0]-p[0],ddy=q[1]-p[1],L=Math.hypot(ddx,ddy);if(L<.01)return circ(p,Math.max(r1,r2),c);const nx=-ddy/L,ny=ddx/L;
+    return`<path class="${c}" d="M${F(p[0]+nx*r1)} ${F(p[1]+ny*r1)}L${F(q[0]+nx*r2)} ${F(q[1]+ny*r2)}L${F(q[0]-nx*r2)} ${F(q[1]-ny*r2)}L${F(p[0]-nx*r1)} ${F(p[1]-ny*r1)}Z"/>`+circ(p,r1,c)+circ(q,r2,c)};
+  const poly=(ps,c)=>`<path class="${c}" d="M${ps.map(q=>F(q[0])+" "+F(q[1])).join("L")}Z"/>`;
+  // feet: side view points the toes away from the shin; a toe that would sink into the mat lies flat
+  const footAng=(f,sh)=>{
+    if(top)return null;
+    if(view==="f"){if(f[1]<-4||Math.abs(Math.sin(sh*RD))<.6)return null;return f[0]>=b.H[0]?0:180}
+    let g=sh+90;if(mv(f,g,6.5)[1]+1.5>.4){let g2=Math.cos(g*RD)>=0?0:180;if(adiff(g2,sh+180)<40)g2=180-g2;g=g2}
+    return g;
+  };
+  const leg=(P0,k,f,sh,far)=>{const c=far?"lgf":"lg",sk=far?"skf":"sk",g=footAng(f,sh);
+    return seg(P0,k,4.6,3.4,c)+seg(k,f,3.3,2.1,c)+(g===null?"":seg(f,mv(f,g,6.5),2.1,1.5,sk))};
+  const arm=(S0,e,h,t,far)=>{const sk=far?"skf":"sk";return seg(S0,e,2.9,2.3,sk)+seg(e,h,2.3,1.8,sk)+seg(h,t,2.3,1.7,sk)};
+  const C=b.C,up=a[1],fa=up-90;
+  let head="";
+  if(view==="s")head=circ(mv(mv(C,up+90,1.2),up,.7),6.6,"hr")+circ(mv(C,fa,.8),6,"sk")+circ(mv(mv(C,up,7),up+90,1.6),3.2,"hr")+circ(mv(mv(C,fa,3.6),up,.5),.95,"eye");
+  else if(view==="f"){head=circ(mv(C,up,1.3),6.6,"hr")+circ(mv(C,up,-.7),5.9,"sk")+circ(mv(C,up,7.4),3.1,"hr");for(const g of[1,-1])head+=circ(mv(mv(C,fa,2.2*g),up,-.5),.9,"eye")}
+  else head=circ(C,6.4,"hr")+circ(mv(C,up,5.6),3,"hr");
+  const neck=seg(b.N,C,2.5,2.5,"sk");
+  let torso;
+  if(view==="s"){
+    const tf=a[0]-90,hip=mv(b.H,tf+180,.6),W=mv(lerp(b.H,b.N,.45),tf,.2),Ch=mv(lerp(b.H,b.N,.78),tf,1.1);
+    torso=seg(hip,W,6,5,"lg")+seg(W,Ch,5,6.2,"sh")+seg(Ch,b.N,6.2,3.8,"sh");
+  }else{
+    const u=a[0]-90,M=lerp(b.H,b.N,.45),W1=mv(M,u,4.6),W2=mv(M,u,-4.6);
+    torso=poly([b.P1,b.P2,W2,W1],"lg")+circ(b.P1,4.3,"lg")+circ(b.P2,4.3,"lg")+poly([W1,W2,b.S2,b.S1],"sh")+circ(b.S1,3.3,"sh")+circ(b.S2,3.3,"sh");
+  }
+  let s="";
+  if(top)s+=`<rect class="mat mt" x="${F(x0-7)}" y="${F(y0-6)}" width="${F(x1-x0+14)}" height="${F(y1-y0+12)}" rx="3"/>`;
+  else{
+    const mw=view==="f"?Math.max(x1-x0+12,46):Math.max(x1-x0+16,74);
+    if(main)s+=`<line class="fl" x1="-70" x2="70" y1="1.2" y2="1.2"/>`;
+    s+=`<rect class="mat" x="${F(-mw/2)}" y="0" width="${F(mw)}" height="2.6" rx="1.3"/><ellipse class="shd" cx="0" cy=".5" rx="${F((x1-x0)*.4)}" ry="1.5"/>`;
+    x0=Math.min(x0,-mw/2);x1=Math.max(x1,mw/2);y1=2.6;
+  }
+  if(fl.includes("wall"))s+=`<rect class="wl" x="${F(b.H[0]+7)}" y="-64" width="8" height="64"/>`;
+  if(fl.includes("block"))s+=`<rect class="blk" x="${F(b.t1[0]-5.5)}" y="${F(b.t1[1]+1.6)}" width="11" height="${F(Math.max(0,-b.t1[1]-1.6))}" rx="1.2"/>`;
+  if(view==="s"){
+    s+=arm(b.N,b.e2,b.h2,b.t2,1)+leg(b.H,b.k2,b.f2,a[9],1)+neck+torso+leg(b.H,b.k1,b.f1,a[7],0)+head+arm(b.N,b.e1,b.h1,b.t1,0);
+  }else{
+    s+=leg(b.P2,b.k2,b.f2,a[9],0)+leg(b.P1,b.k1,b.f1,a[7],0)+neck+torso+head+arm(b.S2,b.e2,b.h2,b.t2,0)+arm(b.S1,b.e1,b.h1,b.t1,0);
+  }
+  if(fl.includes("strap"))s+=`<line class="strap" x1="${F(b.t1[0])}" y1="${F(b.t1[1])}" x2="${F(b.f1[0])}" y2="${F(b.f1[1])}"/>`;
+  if(mir)s=`<g transform="scale(-1,1)">${s}</g>`;
+  if(mk&&b[mk[0]]){
+    const q=b[mk[0]],c=lerp(b.H,b.N,.5),v=[q[0]-c[0],q[1]-c[1]],l=Math.hypot(v[0],v[1])||1;
+    let x=q[0]+v[0]/l*10,y=q[1]+v[1]/l*10;y=Math.min(y,-8);if(mir)x=-x;
+    s+=`<g class="mk"><circle cx="${F(x)}" cy="${F(y)}" r="5.4"/><text x="${F(x)}" y="${F(y+.3)}">${mk[1]}</text></g>`;
+  }
+  return{s,box:[x0,y0,x1,y1]};
+}
+const nf=P=>typeof P[0]==="number"?[P]:P;
+/*FIGEND*/
+/*DATA*/
+const SECS=[["Centering","Breath & arrival"],["Warm-up","Wake the spine and hips"],["Sun salutations","Build heat"],["Standing power","Strong legs, open hips"],["Balance","Focus and steadiness"],["Core power","Center of strength"],["Deep stretch","Hips and hamstrings"],["Backbends & twists","Open the front, wring the spine"],["Cool-down","Integrate and rest"]];
+// share of the session for each phase, by level (beginner, intermediate, advanced)
+const WT=[[.06,.15,.12,.15,.12,.06,.15,.07,.12],[.045,.125,.15,.17,.13,.075,.14,.075,.09],[.035,.10,.18,.18,.14,.09,.13,.07,.075]];
+const LV=["Beginner","Intermediate","Advanced"];
+// s phase, r order in phase, m always included, p priority when optional, lv difficulty 1-3,
+// b base hold in seconds per side (or rounds when per is set), mn/mx hold limits, q needs another pose, e easier option, h challenge
+const LIB=[
+{id:"seat",s:0,r:1,m:1,lv:1,b:120,mn:60,mx:240,n:"Easy Seat with breath",sk:"Sukhasana",k:"r",cue:"Sit tall on a folded blanket. Breathe slowly in and out through the nose, lengthening each exhale.",f:SE,fl:"front"},
+{id:"sside",s:0,r:2,p:1,lv:1,b:30,mn:20,mx:45,n:"Seated side stretch",sk:"Parsva Sukhasana",sd:"{S} arm overhead|h1",k:"s",cue:"Plant one hand down, sweep the other arm overhead and lean away. Keep both sit bones heavy.",f:[110,115,100,145,-120,-110,10,190,170,-10],fl:"front"},
+
+{id:"catcow",s:1,r:1,m:1,lv:1,b:90,mn:45,mx:150,n:"Cat–Cow",sk:"Marjaryasana–Bitilasana",k:"s",cue:"On hands and knees: inhale, drop the belly and lift the gaze; exhale, round the spine and tuck the chin.",f:[[9,30,-90,-90,-90,-90,-90,180,-90,180,"Cow: inhale, lift the gaze"],[9,-50,-90,-90,-90,-90,-90,180,-90,180,"Cat: exhale, round the back"]]},
+{id:"thread",s:1,r:2,p:2,lv:1,b:45,mn:30,mx:60,n:"Thread the needle",sk:"Parsva Balasana",sd:"{S} arm threads under|h1",k:"s",cue:"Slide one arm under the other along the floor and rest the shoulder and temple down. Reach the top arm up to open further.",f:[-35,-5,-25,0,95,95,-90,180,-90,180]},
+{id:"child1",s:1,r:3,m:1,lv:1,b:60,mn:30,mx:90,n:"Child's pose",sk:"Balasana",k:"r",cue:"Knees wide, big toes touching, hips to heels, arms long. Breathe into the back body.",f:CH},
+{id:"puppy",s:1,r:4,p:4,lv:1,b:45,mn:30,mx:75,n:"Puppy pose",sk:"Uttana Shishosana",k:"s",cue:"From hands and knees, walk the hands forward and melt the chest down, hips stacked over knees, forehead on the floor.",f:[-35,-5,-30,-2,-32,-4,-90,180,-90,180]},
+{id:"ddpedal",s:1,r:5,m:1,lv:1,b:90,mn:45,mx:120,n:"Downward dog, pedal the feet",sk:"Adho Mukha Svanasana",k:"s",cue:"Press the floor away, lift the hips high, bend one knee then the other to open the calves.",e:"Keep both knees bent and the heels high; it is fine if they never touch the floor.",f:[[-45,-70,-46,-46,-46,-46,-110,-135,-120,-120,"Bend the left knee"],[-45,-70,-46,-46,-46,-46,-120,-120,-110,-135,"Bend the right knee"]]},
+{id:"lunge",s:1,r:6,p:1,lv:1,b:45,mn:30,mx:60,n:"Low lunge",sk:"Anjaneyasana",sd:"{S} foot forward|f1",k:"s",cue:"Back knee down, front knee over ankle. Sink the hips forward and lift the arms.",e:"Pad the back knee with a blanket and keep the hands on the front thigh.",f:[92,95,92,95,98,100,20,-80,-140,180]},
+{id:"hsplit",s:1,r:7,p:3,lv:1,b:45,mn:30,mx:60,n:"Half split",sk:"Ardha Hanumanasana",sd:"{S} leg forward|f1",k:"s",cue:"Shift back over the knee, straighten the front leg, flex the foot and fold over it with a long spine.",e:"Hands on blocks and a soft bend in the front knee.",f:[10,0,-90,-90,-90,-90,-30,-30,-90,180]},
+{id:"ragdoll",s:1,r:8,p:5,lv:1,b:60,mn:30,mx:90,n:"Ragdoll fold",sk:"Uttanasana variation",k:"s",cue:"Stand, fold forward, soft knees, hold opposite elbows and sway gently.",f:[-45,-65,-100,200,-100,200,-80,-100,-80,-100]},
+{id:"sbend",s:1,r:9,p:6,lv:1,b:30,mn:20,mx:45,n:"Standing side bend",sk:"Parsva Tadasana",sd:"{S} arm overhead|h1",k:"s",cue:"Feet hip-width, reach one arm overhead and lean the other way, lengthening the whole side body.",f:[105,110,110,135,-100,-95,-90,-90,-90,-90],fl:"front"},
+{id:"mtn1",s:1,r:10,m:1,lv:1,b:30,mn:20,mx:45,n:"Mountain pose",sk:"Tadasana",k:"r",cue:"Feet hip-width, weight even, crown lifting. Arrive standing.",f:MT},
+
+{id:"sunA",s:2,r:1,m:1,lv:1,b:3,mn:2,mx:6,per:75,n:"Sun salutation A, {r}",sk:"Surya Namaskar A",k:"p",cue:"Reach up, fold, half lift, plank, chaturanga, upward dog, downward dog for 3 breaths, step forward, rise. One breath per move.",e:"Lower the knees for chaturanga and take a low cobra instead of upward dog.",h:"Float the feet back to plank and forward to the hands.",f:[cap(MT,"Mountain"),cap(US,"Reach up"),cap(FO,"Fold"),cap(HL,"Half lift"),cap(PL,"Plank"),cap(CA,"Chaturanga"),cap(UD,"Upward dog"),cap(DD,"Downward dog, 3 breaths"),cap(HL,"Step forward, half lift"),cap(FO,"Fold"),cap(US,"Rise, reach up")]},
+{id:"plank",s:2,r:2,p:2,lv:1,b:60,mn:30,mx:90,n:"Plank hold",sk:"Phalakasana",k:"p",cue:"Shoulders over wrists, heels pressing back, belly drawn in.",e:"Knees down, body still in one line from knees to head.",h:"Lift one foot for 5 breaths, then the other.",f:PL},
+{id:"sunB",s:2,r:3,p:1,lv:2,b:2,mn:1,mx:5,per:100,n:"Sun salutation B, {r}",sk:"Surya Namaskar B",k:"p",cue:"Chair, fold, half lift, vinyasa, warrior I right, vinyasa, warrior I left, vinyasa, down dog, step forward, chair.",e:"Take each warrior I with the back knee down and skip the chaturangas.",h:"Add a push-up in every vinyasa.",f:[cap(CR,"Chair"),cap(FO,"Fold"),cap(HL,"Half lift"),cap(PL,"Plank"),cap(CA,"Chaturanga"),cap(UD,"Upward dog"),cap(DD,"Downward dog"),cap(W1R,"Warrior I, right foot forward"),cap(PL,"Plank"),cap(CA,"Chaturanga"),cap(UD,"Upward dog"),cap(DD,"Downward dog"),cap(W1,"Warrior I, left foot forward"),cap(PL,"Plank"),cap(CA,"Chaturanga"),cap(UD,"Upward dog"),cap(DD,"Downward dog"),cap(HL,"Step forward, half lift"),cap(FO,"Fold")]},
+{id:"dd",s:2,r:4,m:1,lv:1,b:60,mn:30,mx:90,n:"Downward dog",sk:"Adho Mukha Svanasana",k:"r",cue:"Hold steady and let the breath settle.",f:DD},
+
+{id:"w1",s:3,r:1,m:1,lv:1,b:45,mn:30,mx:75,n:"Warrior I",sk:"Virabhadrasana I",sd:"{S} foot forward|f1",k:"p",cue:"Back heel down at 45°, hips squared forward, front knee bent over ankle, arms up.",e:"Shorten the stance and lift the back heel.",h:"Sink until the front thigh is parallel to the floor.",f:W1},
+{id:"w2",s:3,r:2,m:1,lv:1,b:45,mn:30,mx:75,n:"Warrior II",sk:"Virabhadrasana II",sd:"{S} foot forward|f1",k:"p",cue:"Open the hips to the side, arms wide, gaze over the front hand, front knee tracking over the little toe.",e:"Bend the front knee only as far as feels steady.",h:"Keep the front thigh parallel to the floor for the whole hold.",f:[90,90,0,0,180,180,-20,-90,-138,-138],fl:"front"},
+{id:"rev",s:3,r:3,p:3,lv:1,b:30,mn:20,mx:45,n:"Reverse warrior",sk:"Viparita Virabhadrasana",sd:"{S} foot forward|f1",k:"s",cue:"Keep the front knee bent, slide the back hand down the leg and arc the front arm overhead.",f:[115,120,115,120,-105,-100,-20,-90,-138,-138],fl:"front"},
+{id:"esa",s:3,r:4,p:1,lv:1,b:45,mn:30,mx:60,n:"Extended side angle",sk:"Utthita Parsvakonasana",sd:"{S} foot forward|f1",k:"s",cue:"Forearm to front thigh or hand to a block, top arm reaching over the ear in one long line.",e:"Rest the forearm on the front thigh.",h:"Hand to the floor outside the front foot.",f:[30,35,-95,-95,40,40,-20,-90,-138,-138],fl:"front"},
+{id:"tri",s:3,r:5,m:1,lv:1,b:45,mn:30,mx:60,n:"Triangle",sk:"Utthita Trikonasana",sd:"{S} foot forward|f1",k:"s",cue:"Straighten the front leg, hinge at the hip, hand to shin or block, top arm to the sky.",e:"Hand on a block or high on the shin, gaze down.",f:[15,30,-115,-115,70,70,-55,-55,-125,-125],fl:"front"},
+{id:"wfold",s:3,r:6,p:4,lv:1,b:60,mn:30,mx:90,n:"Wide-legged forward fold",sk:"Prasarita Padottanasana",k:"s",cue:"Feet wide and parallel, hands on hips, fold from the hips and let the crown hang toward the floor. Place the hands on the floor if you can.",f:[-90,-90,123,63,57,117,-110,-110,-70,-70],fl:"front"},
+{id:"goddess",s:3,r:7,p:2,lv:1,b:60,mn:30,mx:90,n:"Goddess pose with pulses",sk:"Utkata Konasana",k:"p",cue:"Toes out, knees bent deep over toes, cactus arms. For the last 20 seconds pulse up and down.",h:"Lift both heels for the pulses.",f:[[90,90,0,90,180,90,-10,-90,190,-90,"Sink low"],[90,90,0,90,180,90,-30,-80,210,-100,"Pulse up"]],fl:"front"},
+{id:"chair",s:3,r:8,m:1,lv:1,b:60,mn:30,mx:90,n:"Chair pose",sk:"Utkatasana",k:"p",cue:"Feet together, sit the hips back and low, arms up by the ears, weight in the heels.",e:"Hands at heart and sit less deep.",h:"Twist each way for 3 breaths, elbow outside the knee.",f:CR},
+{id:"cres",s:3,r:9,p:5,lv:2,b:45,mn:30,mx:60,n:"Crescent lunge with twist",sk:"Parivrtta Anjaneyasana",sd:"{S} foot forward|f1",k:"p",cue:"Back heel lifted, front knee over ankle. Rotate toward the front leg: lower hand to the outside of the knee, top arm reaching up (or hands at heart, elbow hooked).",e:"Drop the back knee to the floor for the twist.",f:[50,60,-85,-80,95,95,-15,-90,-141,-141]},
+{id:"pyr",s:3,r:10,p:6,lv:1,b:45,mn:30,mx:60,n:"Pyramid",sk:"Parsvottanasana",sd:"{S} foot forward|f1",k:"s",cue:"Short stance, both legs straight, hips squared, fold over the front leg with a long spine. Hands on blocks.",f:[-20,-30,-95,-95,-95,-95,-70,-70,-110,-110],fl:"block"},
+{id:"mtn2",s:3,r:11,m:1,lv:1,b:30,mn:20,mx:45,n:"Mountain pose",sk:"Tadasana",k:"r",cue:"Stand still and notice the heat in the legs.",f:MT},
+
+{id:"tree",s:4,r:1,m:1,lv:1,b:60,mn:30,mx:75,n:"Tree pose",sk:"Vrksasana",sd:"{S} foot lifted|f1",k:"b",cue:"Sole to inner calf or thigh (not the knee), hands at heart or overhead. Fix your gaze on one point.",e:"Rest the heel on the ankle with toes on the floor, or touch a wall.",h:"Close the eyes for the last few breaths.",f:[90,90,100,112,80,68,-30,200,-90,-90],fl:"front"},
+{id:"eagle",s:4,r:2,p:2,lv:2,b:45,mn:30,mx:60,n:"Eagle pose",sk:"Garudasana",sd:"{S} leg on top|f1",k:"b",cue:"Sit low, wrap one leg over the other, wrap the arms the same way and lift the elbows.",e:"Cross at the thighs only and keep the top toes on the floor.",h:"Fold forward, elbows toward the knees, and stay.",f:[80,85,20,90,25,95,-55,-115,-60,-110]},
+{id:"w3",s:4,r:3,m:1,lv:2,b:45,mn:20,mx:60,n:"Warrior III",sk:"Virabhadrasana III",sd:"{S} leg lifted|f1",k:"b",cue:"Hinge forward on one leg, back leg lifted to hip height, body in one line. Arms forward or at the sides.",e:"Hands on blocks or on a wall, back leg a little lower.",h:"Arms reaching forward alongside the ears.",f:[0,0,0,0,0,0,180,180,-90,-90]},
+{id:"hmoon",s:4,r:4,p:1,lv:2,b:45,mn:30,mx:60,n:"Half moon",sk:"Ardha Chandrasana",sd:"Standing on {s} leg|f1",k:"b",cue:"From warrior III, open the hips to the side, hand to a block, top arm and top leg reaching away.",e:"Back against a wall, hand on a high block.",h:"Lift the hand off the block and float.",f:[-25,-20,-90,-90,80,80,-90,-90,158,158],fl:"front block"},
+{id:"htoe",s:4,r:5,p:4,lv:2,b:45,mn:30,mx:60,n:"Standing hand-to-big-toe",sk:"Utthita Hasta Padangusthasana",sd:"{S} leg lifted|f1",k:"b",cue:"Hold the big toe or a strap, extend the leg forward, then open it out to the side if steady.",e:"Keep the knee bent and hold it with the hand.",h:"Let go of the foot and hold the leg up on its own.",f:[90,90,-20,-10,-100,-80,0,0,-90,-90],fl:"strap"},
+{id:"dancer",s:4,r:6,p:3,lv:2,b:45,mn:30,mx:60,n:"Dancer pose",sk:"Natarajasana",sd:"{S} foot lifted|f1",k:"b",cue:"Hold the inside of the back foot, kick into the hand, tip the chest forward and reach the free arm out.",e:"Hold a wall with the free hand.",h:"Kick higher until the chest is nearly parallel to the floor.",f:[60,60,182,176,50,50,170,70,-90,-90]},
+{id:"garland",s:4,r:7,p:5,lv:1,b:60,mn:30,mx:75,n:"Garland squat",sk:"Malasana",k:"s",cue:"Feet wide, heels down or on a blanket, elbows press the knees open, chest lifted.",e:"Sit on a block or put a rolled blanket under the heels.",f:[80,85,-30,120,-35,115,20,-100,25,-100]},
+{id:"crow",s:4,r:8,p:6,lv:3,q:"garland",b:60,mn:30,mx:90,n:"Crow pose, practice",sk:"Bakasana",k:"p",cue:"From the squat, hands down, knees high on the upper arms, lean forward and lift one foot, then both. A pillow in front helps.",h:"Hold for five breaths, then jump back to chaturanga.",f:[-45,-35,-80,-90,-80,-90,-75,135,-75,135]},
+{id:"mtn3",s:4,r:9,m:1,lv:1,b:30,mn:20,mx:45,n:"Mountain pose",sk:"Tadasana",k:"r",cue:"Return to stillness and even breath.",f:MT},
+
+{id:"fplank",s:5,r:1,m:1,lv:1,b:60,mn:30,mx:90,n:"Forearm plank",sk:"Makara Adho Mukha Svanasana",k:"p",cue:"Elbows under shoulders, body long, press the forearms down and the heels back.",e:"Knees down.",h:"Rock forward and back over the toes.",f:[11,11,-90,0,-90,0,191,191,191,191]},
+{id:"splank",s:5,r:2,p:1,lv:2,b:30,mn:20,mx:45,n:"Side plank",sk:"Vasisthasana",sd:"{S} hand down|h1",k:"p",cue:"Stack the feet or drop the lower knee, lift the hips high, top arm to the sky.",e:"Lower knee down, top hand on the hip.",h:"Lift the top leg.",f:[22,22,-90,-90,90,90,202,202,202,202],fl:"front"},
+{id:"boat",s:5,r:3,m:1,lv:2,b:90,mn:45,mx:120,n:"Boat pose",sk:"Navasana",k:"p",cue:"Balance on the sit bones, lift the shins or straight legs, chest high. Hold in rounds of about 20 seconds with a short rest between.",e:"Hold behind the thighs and keep the shins lifted, knees bent.",h:"Lower to a hollow hold and back up between rounds.",f:[115,110,0,0,0,0,45,45,45,45]},
+{id:"birddog",s:5,r:4,p:2,lv:1,b:30,mn:20,mx:45,n:"Bird-dog",sk:"Parsva Balasana variation",sd:"{S} arm, {o} leg|h1",k:"b",cue:"On hands and knees, extend the opposite arm and leg and hold level hips.",h:"Draw elbow to knee under the body and extend again, 8 times.",f:[9,15,5,5,-90,-90,-90,180,180,180]},
+{id:"locust",s:5,r:5,p:3,lv:2,b:60,mn:30,mx:75,n:"Locust",sk:"Salabhasana",k:"p",cue:"Lie on your belly, lift chest, arms and legs together. Two or three rounds, resting between.",e:"Lift only the chest and arms, legs stay down.",f:[20,25,155,155,158,158,168,168,171,171]},
+{id:"sphinx",s:5,r:6,p:5,lv:1,b:45,mn:30,mx:75,n:"Sphinx pose",sk:"Salamba Bhujangasana",k:"s",cue:"Lie on your belly, elbows under shoulders, forearms parallel. Lift the chest gently and relax the buttocks.",f:[20,25,-90,0,-90,0,180,180,180,180]},
+{id:"cobra",s:5,r:7,p:4,lv:1,b:45,mn:30,mx:60,n:"Low cobra",sk:"Bhujangasana",k:"p",cue:"Hands under the shoulders, elbows hugging in. Press the tops of the feet down and lift the chest a little, three times, holding the last.",h:"Hover the hands off the floor at the top.",f:[30,40,-140,-60,-140,-60,180,180,180,180]},
+{id:"child2",s:5,r:8,m:1,lv:1,b:30,mn:20,mx:60,n:"Child's pose",sk:"Balasana",k:"r",cue:"Rest the forehead and let the back soften.",f:CH},
+
+{id:"lizard",s:6,r:1,p:2,lv:2,b:60,mn:30,mx:90,n:"Lizard lunge",sk:"Utthan Pristhasana",sd:"{S} foot forward|f1",k:"s",cue:"Front foot outside the hand, back knee down, lower to the forearms or blocks.",e:"Stay on the hands or on blocks.",f:[0,0,-90,0,-90,0,20,-80,-140,180]},
+{id:"pigeon",s:6,r:2,m:1,lv:2,b:90,mn:45,mx:150,n:"Pigeon pose",sk:"Eka Pada Rajakapotasana prep",sd:"{S} knee forward|k1",k:"s",cue:"Front shin angled across the mat, back leg long, hips level. Fold forward over the front leg.",e:"Put a blanket under the front hip, or do a figure-four stretch lying on your back.",f:[35,40,-55,-50,-55,-50,-10,180,185,180]},
+{id:"sfold",s:6,r:3,m:1,lv:1,b:90,mn:45,mx:150,n:"Seated forward fold",sk:"Paschimottanasana",k:"s",cue:"Legs long, feet flexed, fold from the hips. Bend the knees to keep the back long.",e:"Sit on a folded blanket with the knees bent.",f:[30,20,-25,-25,-25,-25,0,0,0,0]},
+{id:"h2k",s:6,r:4,p:1,lv:1,b:45,mn:30,mx:75,n:"Head-to-knee",sk:"Janu Sirsasana",sd:"{S} leg long|f1",k:"s",cue:"One leg long, the other sole to the inner thigh. Turn toward the long leg and fold.",f:[30,20,-25,-25,-25,-25,0,0,10,190]},
+{id:"bound",s:6,r:5,p:3,lv:1,b:90,mn:45,mx:120,n:"Bound angle",sk:"Baddha Konasana",k:"s",cue:"Soles together, knees falling open, hinge forward from the hips.",e:"Cushions under the knees.",f:[90,90,-85,-100,-95,-80,15,200,165,-20],fl:"front"},
+{id:"wsfold",s:6,r:6,p:4,lv:1,b:60,mn:30,mx:90,n:"Wide-legged seated fold",sk:"Upavistha Konasana",k:"s",cue:"Legs wide, kneecaps up, walk the hands forward and let the chest move toward the floor.",f:[90,90,-70,-70,-110,-110,0,0,180,180],fl:"front"},
+{id:"cowface",s:6,r:7,p:5,lv:2,b:45,mn:30,mx:75,n:"Cow face",sk:"Gomukhasana",sd:"{S} elbow up|e1",k:"s",cue:"Stack the knees, reach one hand behind the head and the other up the back. Use a strap to connect.",e:"Sit cross-legged and use a strap for the arms.",f:[90,90,95,-120,-95,60,10,190,170,-10],fl:"front"},
+
+{id:"camel",s:7,r:1,p:3,lv:2,b:45,mn:30,mx:60,n:"Camel pose",sk:"Ustrasana",k:"p",cue:"Kneel with hips over knees, hands on the lower back, lift the chest and arch back. Reach for the heels only if the neck and low back feel good.",e:"Keep the hands on the lower back and the chin slightly tucked.",h:"Reach both hands to the heels.",f:[125,150,-95,-23,-95,-23,-100,180,-100,180]},
+{id:"bridge",s:7,r:2,m:1,lv:1,b:90,mn:45,mx:120,n:"Bridge pose",sk:"Setu Bandha Sarvangasana",k:"p",cue:"On your back, feet under knees, press down and lift the hips. Hold about 20 seconds, lower, repeat.",e:"Rest the sacrum on a block and stay there.",h:"Lift one leg to the ceiling for the last round.",f:[[197,180,-15,-5,-15,-5,20,-90,20,-90,"Lift the hips, hold"],[180,180,-5,0,-5,0,50,-80,50,-80,"Lower down"]]},
+{id:"wheel",s:7,r:3,p:2,lv:3,q:"bridge",b:60,mn:30,mx:90,n:"Wheel or supported bridge",sk:"Urdhva Dhanurasana",k:"p",cue:"Hands by the ears and press up into wheel, or rest the sacrum on a block for a gentle bridge.",h:"Press up two or three times, resting between.",f:[220,-100,-135,-45,-135,-45,-40,-100,-40,-100]},
+{id:"fish",s:7,r:4,p:4,lv:1,b:45,mn:30,mx:60,n:"Fish pose",sk:"Matsyasana",k:"s",cue:"Lie on your back, forearms under you, lift the chest and let the crown rest lightly on the floor. Keep the weight in the forearms, not the neck.",e:"Lie back over a block under the upper back and rest the head.",f:[165,210,-95,0,-95,0,0,0,0,0]},
+{id:"stwist",s:7,r:5,m:1,lv:1,b:60,mn:30,mx:90,n:"Supine twist",sk:"Supta Matsyendrasana",sd:"{S} knee crosses over|k1",k:"s",cue:"Draw one knee across the body, arms wide, both shoulders heavy. Gaze away from the knee.",e:"Put a cushion under the knee.",f:[180,180,90,90,-90,-90,-50,-10,0,0],fl:"top"},
+{id:"hbaby",s:7,r:6,p:1,lv:1,b:60,mn:30,mx:90,n:"Happy baby",sk:"Ananda Balasana",k:"s",cue:"Hold the outer feet, knees toward the armpits, rock side to side.",e:"Hold behind the knees instead of the feet.",f:[180,180,95,73,95,73,150,110,150,110]},
+{id:"k2c",s:7,r:7,m:1,lv:1,b:30,mn:20,mx:60,n:"Knees to chest",sk:"Apanasana",k:"r",cue:"Hug the knees in and rest the lower back.",f:[180,180,80,10,80,10,140,0,140,0]},
+
+{id:"rba",s:8,r:1,p:2,lv:1,b:90,mn:45,mx:150,n:"Reclined bound angle",sk:"Supta Baddha Konasana",k:"r",cue:"Lie back, soles together, knees falling open. Support the knees with cushions and rest the hands on the belly.",f:[180,180,60,40,-60,-40,45,-45,-45,45],fl:"top"},
+{id:"lutw",s:8,r:2,p:1,lv:1,b:90,mn:60,mx:180,n:"Legs up the wall",sk:"Viparita Karani",k:"r",cue:"Hips close to a wall, legs resting up it, arms open. Or rest the calves on a chair.",f:[180,180,190,180,190,180,90,90,90,90],fl:"wall"},
+{id:"sav",s:8,r:3,m:1,lv:1,b:300,mn:180,mx:600,n:"Final relaxation",sk:"Savasana",k:"r",cue:"Lie flat, feet falling open, palms up. Let go of all effort and simply breathe.",f:[180,180,15,20,-15,-20,6,4,-6,-4],fl:"top"},
+{id:"close",s:8,r:4,m:1,lv:1,b:60,mn:30,mx:90,n:"Closing seat",sk:"Sukhasana",k:"r",cue:"Roll to the right, rise slowly to sit, hands at heart, and take three full breaths to close.",f:[90,90,-75,152,-105,28,10,190,170,-10],fl:"front"}
+];
+// extra frames used by the new flowing sequences
+const MTF=[90,90,-82,-80,-98,-100,-90,-90,-90,-90],USF=[90,90,85,90,95,90,-90,-90,-90,-90],
+SBL=[105,110,110,135,115,140,-90,-90,-90,-90],SBR=[75,70,70,45,65,40,-90,-90,-90,-90],
+GOD=[90,90,0,90,180,90,-10,-90,190,-90],STAR=[90,90,25,25,155,155,-65,-65,-115,-115],TRIF=[15,30,-115,-115,70,70,-55,-55,-125,-125],
+LLH=[30,40,-90,-90,-90,-90,20,-80,-140,180],LLR=[30,40,-90,-90,-90,-90,-140,180,20,-80],
+K8=[-35,-10,160,-60,160,-60,-110,180,-110,180],COB=[30,40,-140,-60,-140,-60,180,180,180,180];
+LIB.push(
+{id:"neck",s:0,r:2,p:3,lv:1,b:30,mn:20,mx:45,n:"Seated neck release",sk:"Grivasana",sd:"{S} ear to {s} shoulder|C",k:"s",cue:"Sit tall and let one ear fall toward the shoulder, the other hand reaching gently toward the floor. Breathe into the side of the neck.",f:[90,68,-60,-30,-120,-150,10,190,170,-10],fl:"front"},
+{id:"scc",s:0,r:3,p:2,lv:1,b:60,mn:30,mx:90,n:"Seated cat–cow",sk:"Sukhasana Marjaryasana",k:"s",cue:"Hands on the knees: inhale, draw the chest forward and lift the gaze; exhale, round the back and drop the chin.",f:[[80,110,-55,-60,-55,-60,3,183,3,183,"Inhale: chest forward, gaze up"],[100,55,-62,-55,-62,-55,3,183,3,183,"Exhale: round the back"]]},
+{id:"stwe",s:0,r:5,p:4,lv:1,b:30,mn:20,mx:45,n:"Easy seated twist",sk:"Parivrtta Sukhasana",sd:"Twist to the {s}|h1",k:"s",cue:"Lengthen up on the inhale, turn from the belly on the exhale: one hand behind you, the other on the opposite knee.",f:[90,95,-95,-95,-35,-40,10,190,170,-10],fl:"front"},
+{id:"hero",s:0,r:6,p:5,lv:1,b:60,mn:30,mx:90,n:"Hero pose",sk:"Virasana",k:"r",cue:"Kneel and sit back on or between the heels, hands resting on the thighs, spine long.",e:"Sit on a block or cushion between the heels.",f:[90,90,-80,-40,-80,-40,-2,180,-2,180]},
+
+{id:"tiger",s:1,r:2,p:7,lv:1,b:30,mn:20,mx:45,n:"Tiger curls",sk:"Vyaghrasana",sd:"{S} leg|f1",k:"p",cue:"From hands and knees: inhale, extend one leg back and lift the gaze; exhale, draw the knee to the nose and round the back.",f:[[9,30,-90,-90,-90,-90,165,160,-90,180,"Inhale: leg back, gaze up"],[9,-45,-90,-90,-90,-90,-20,-160,-90,180,"Exhale: knee to nose"]]},
+{id:"runl",s:1,r:6.5,p:8,lv:1,b:30,mn:20,mx:45,n:"Runner's lunge",sk:"Ashwa Sanchalanasana",sd:"{S} foot forward|f1",k:"s",cue:"Front knee over ankle, back leg long and lifted, fingertips on the floor beside the front foot.",e:"Lower the back knee to the floor.",f:[10,0,-85,-85,-85,-85,0,-90,-150,-150]},
+{id:"sff",s:1,r:8.5,p:10,lv:1,b:45,mn:30,mx:60,n:"Standing forward fold",sk:"Uttanasana",k:"s",cue:"Feet hip-width, fold from the hips and let the head hang. Bend the knees as much as you need.",f:FO},
+{id:"scc2",s:1,r:8.7,p:9,lv:1,b:45,mn:30,mx:60,n:"Standing cat–cow",sk:"Utkatasana Marjaryasana",k:"s",cue:"Knees bent, hands on the thighs: inhale, chest forward; exhale, round the back.",f:[[35,60,-125,-128,-125,-128,-70,-110,-70,-110,"Inhale: chest forward"],[25,-30,-122,-125,-122,-125,-70,-110,-70,-110,"Exhale: round the back"]]},
+{id:"upsal",s:1,r:9.5,p:11,lv:1,b:30,mn:20,mx:45,n:"Upward salute",sk:"Urdhva Hastasana",k:"s",cue:"Reach the arms up, palms facing, lift the chest gently and keep the ribs soft.",f:US},
+
+{id:"halfsun",s:2,r:0.5,p:3,lv:1,b:4,mn:2,mx:8,per:30,n:"Half sun salutation, {r}",sk:"Ardha Surya Namaskar",k:"p",cue:"Reach up, fold, half lift, fold, rise. One breath per move.",f:[cap(MT,"Mountain"),cap(US,"Inhale: reach up"),cap(FO,"Exhale: fold"),cap(HL,"Inhale: half lift"),cap(FO,"Exhale: fold"),cap(US,"Inhale: rise, reach up")]},
+{id:"moon",s:2,r:0.8,p:8,lv:1,b:2,mn:1,mx:4,per:75,n:"Moon salutation, {r}",sk:"Chandra Namaskar",k:"s",cue:"Reach up, side bend each way, step wide to goddess, star and triangle, then back through star and goddess to standing.",f:[cap(MTF,"Mountain"),cap(USF,"Reach up"),cap(SBL,"Crescent side bend"),cap(SBR,"Side bend the other way"),cap(GOD,"Goddess"),cap(STAR,"Star"),cap(TRIF,"Triangle"),cap(STAR,"Star"),cap(GOD,"Goddess")],fl:"front"},
+{id:"sunC",s:2,r:1.5,p:5,lv:1,b:2,mn:1,mx:4,per:90,n:"Classical sun salutation, {r}",sk:"Surya Namaskar (Hatha)",k:"p",cue:"Reach up, fold, step back to a lunge, plank, knees-chest-chin, cobra, downward dog, step forward to a lunge, fold, rise. Alternate the leg that steps back.",e:"Lower the knees for plank.",f:[cap(MT,"Mountain"),cap(US,"Reach up"),cap(FO,"Fold"),cap(LLH,"Right leg back, low lunge"),cap(PL,"Plank"),cap(K8,"Knees, chest, chin"),cap(COB,"Cobra"),cap(DD,"Downward dog"),cap(LLR,"Right foot forward, lunge"),cap(FO,"Fold"),cap(US,"Rise, reach up")]},
+{id:"pdw",s:2,r:2.5,p:6,lv:1,b:60,mn:30,mx:90,n:"Plank–dog waves",sk:"Phalakasana to Adho Mukha Svanasana",k:"p",cue:"Inhale forward to plank, exhale back to downward dog. Move slowly with the breath.",e:"Knees down in plank.",f:[cap(PL,"Inhale: plank"),cap(DD,"Exhale: downward dog")]},
+{id:"pushups",s:2,r:2.7,p:7,lv:2,b:45,mn:30,mx:60,n:"Chaturanga push-ups",sk:"Chaturanga Dandasana",k:"p",cue:"From plank, lower halfway with the elbows hugging the ribs, then press back up. Keep the body in one line.",e:"Knees down for every push-up.",h:"Pause for a breath at the bottom of each one.",f:[cap(PL,"Plank"),cap(CA,"Lower halfway, elbows in")]},
+{id:"tdog",s:2,r:3.5,p:4,lv:2,b:30,mn:20,mx:45,n:"Three-legged dog",sk:"Eka Pada Adho Mukha Svanasana",sd:"{S} leg lifted|f1",k:"p",cue:"From downward dog, lift one leg high behind you, hips level, pressing evenly through both hands.",h:"Bend the lifted knee and open the hip toward the ceiling.",f:[-45,-70,-46,-46,-46,-46,150,150,-120,-120]},
+
+{id:"highl",s:3,r:0.5,p:7,lv:1,b:45,mn:30,mx:60,n:"High lunge",sk:"Ashta Chandrasana",sd:"{S} foot forward|f1",k:"p",cue:"Back heel lifted, front knee over ankle, hips squared, arms reaching up.",e:"Lower the back knee to the floor.",f:[90,95,92,95,96,98,-15,-90,-141,-141]},
+{id:"humble",s:3,r:1.5,p:8,lv:2,b:30,mn:20,mx:45,n:"Humble warrior",sk:"Baddha Virabhadrasana",sd:"{S} foot forward|f1",k:"s",cue:"From warrior I, clasp the hands behind the back and bow the chest inside the front knee, arms reaching up.",e:"Hold a strap between the hands.",f:[-45,-60,150,140,150,140,-20,-90,-138,-138]},
+{id:"star",s:3,r:5.8,p:9,lv:1,b:30,mn:20,mx:45,n:"Star pose",sk:"Utthita Tadasana",k:"p",cue:"Step the feet wide, arms out on a diagonal; reach through the fingers and feet.",f:STAR,fl:"front"},
+{id:"skanda",s:3,r:6.5,p:11,lv:2,b:30,mn:20,mx:45,n:"Side lunge",sk:"Skandasana",sd:"Bend the {s} knee|k1",k:"s",cue:"From a wide stance, bend one knee deeply and keep the other leg straight, toes up. Hands at heart or on the floor.",e:"Keep the hands on the floor and stay higher.",f:[85,85,-75,152,-105,28,-15,-100,-142,-142],fl:"front"},
+{id:"chairtw",s:3,r:8.3,p:10,lv:2,b:30,mn:20,mx:45,n:"Chair twist",sk:"Parivrtta Utkatasana",sd:"Twist to the {s}|e1",k:"p",cue:"From chair, hands at heart, hook the elbow outside the opposite knee and turn the chest open. Knees stay level.",f:[40,45,-85,110,40,-130,-30,-110,-30,-110]},
+{id:"revsa",s:3,r:8.8,p:13,lv:3,b:30,mn:20,mx:45,n:"Revolved side angle",sk:"Parivrtta Parsvakonasana",sd:"{S} foot forward|f1",k:"p",cue:"From a lunge, place the opposite hand outside the front foot and reach the top arm forward over the ear.",h:"Back heel down and bind the hands under the front thigh.",f:[20,10,30,30,-92,-92,-15,-90,-141,-141]},
+{id:"revtri",s:3,r:10.5,p:12,lv:2,b:30,mn:20,mx:45,n:"Revolved triangle",sk:"Parivrtta Trikonasana",sd:"{S} foot forward|f1",k:"b",cue:"Short stance, hips squared. Bring the opposite hand to a block inside the front foot and reach the top arm up.",e:"Hand on a high block and a shorter stance.",f:[-10,0,85,85,-95,-95,-70,-70,-110,-110]},
+
+{id:"kneehug",s:4,r:0.5,p:7,lv:1,b:30,mn:20,mx:45,n:"Standing knee hug",sk:"Tadasana knee hug",sd:"{S} knee lifted|k1",k:"b",cue:"Stand tall, draw one knee to the chest and hug the shin. Standing leg strong.",f:[90,90,-52,-50,-55,-52,10,-90,-90,-90]},
+{id:"quad",s:4,r:0.7,p:8,lv:1,b:30,mn:20,mx:45,n:"Standing quad stretch",sk:"Natarajasana prep",sd:"{S} foot in hand|f1",k:"b",cue:"Hold one foot behind you, knees side by side, hips gently forward; the free arm reaches up.",e:"Hold a wall or a chair with the free hand.",f:[90,90,-98,-98,85,85,-95,95,-90,-90]},
+{id:"airplane",s:4,r:3.3,p:10,lv:2,b:30,mn:20,mx:45,n:"Airplane",sk:"Dekasana",sd:"{S} leg lifted|f1",k:"b",cue:"From warrior III, sweep the arms back alongside the body like wings, chest and back leg level.",f:[0,0,185,182,185,182,180,180,-90,-90]},
+{id:"ssplit",s:4,r:3.6,p:9,lv:2,b:30,mn:20,mx:45,n:"Standing split",sk:"Urdhva Prasarita Eka Padasana",sd:"{S} leg lifted|f1",k:"b",cue:"Fold over the standing leg, hands to the floor or the ankle, and lift the other leg high behind you.",e:"Hands on blocks and the lifted leg lower.",f:[-60,-75,-100,200,-100,200,120,120,-85,-85]},
+
+{id:"dolphin",s:5,r:1.2,p:6,lv:2,b:45,mn:30,mx:60,n:"Dolphin pose",sk:"Ardha Pincha Mayurasana",k:"p",cue:"Forearms on the floor, elbows under shoulders, hips lifted high like downward dog. Press the forearms down.",h:"Walk the feet in until the hips stack over the shoulders.",f:[-60,-80,-80,0,-80,0,-120,-120,-120,-120]},
+{id:"chathold",s:5,r:1.4,p:15,lv:3,b:20,mn:10,mx:40,n:"Chaturanga hold",sk:"Chaturanga Dandasana",k:"p",cue:"Lower halfway from plank and hold, elbows over wrists, shoulders level with the elbows.",h:"Hold for five breaths, then lower all the way down.",f:CA},
+{id:"climbers",s:5,r:1.6,p:9,lv:2,b:30,mn:20,mx:45,n:"Mountain climbers",sk:"Phalakasana variation",k:"p",cue:"From plank, draw one knee toward the chest, then the other, steady and controlled.",e:"Step instead of jumping, one knee at a time.",f:[[22,22,-90,-90,-90,-90,-30,-160,202,202,"Left knee in"],[22,22,-90,-90,-90,-90,202,202,-30,-160,"Right knee in"]]},
+{id:"fsplank",s:5,r:2.2,p:12,lv:2,b:30,mn:20,mx:45,n:"Forearm side plank",sk:"Vasisthasana variation",sd:"{S} forearm down|h1",k:"p",cue:"Elbow under the shoulder, feet stacked, lift the hips and reach the top arm up.",e:"Lower knee down.",f:[11,11,-90,0,90,90,191,191,191,191],fl:"front"},
+{id:"hollow",s:5,r:3.2,p:11,lv:2,b:30,mn:20,mx:45,n:"Hollow body hold",sk:"Supta Navasana",k:"p",cue:"Lying on your back, press the low back down, lift the head, shoulders and legs a little, arms overhead.",e:"Knees bent and arms alongside the body.",f:[168,175,172,172,170,170,10,10,10,10]},
+{id:"legs",s:5,r:3.3,p:13,lv:2,b:45,mn:30,mx:60,n:"Leg lowers",sk:"Urdhva Prasarita Padasana",k:"p",cue:"Legs up, low back pressing down; lower the legs slowly only as far as the back stays down, then lift.",e:"Bend the knees and lower one leg at a time.",f:[[180,180,-5,0,-5,0,90,90,90,90,"Legs up"],[180,180,-5,0,-5,0,20,20,20,20,"Lower slowly, back stays down"]]},
+{id:"bicycle",s:5,r:3.4,p:10,lv:1,b:45,mn:30,mx:60,n:"Bicycle crunches",sk:"Dwichakrikasana",k:"p",cue:"Lift the head and shoulders, draw one knee in as the other leg extends, and switch with the breath.",f:[[160,150,20,10,20,10,120,0,10,10,"Left knee in, right leg long"],[160,150,20,10,20,10,10,10,120,0,"Right knee in, left leg long"]]},
+{id:"deadbug",s:5,r:3.5,p:7,lv:1,b:45,mn:30,mx:60,n:"Dead bug",sk:"Supta core",k:"p",cue:"Arms up, knees over hips. Lower the opposite arm and leg toward the floor, low back pressing down, then switch.",f:[[180,180,170,175,90,90,90,0,10,5,"Lower left arm and right leg"],[180,180,90,90,170,175,10,5,90,0,"Lower right arm and left leg"]]},
+{id:"revtable",s:5,r:3.7,p:8,lv:1,b:30,mn:20,mx:45,n:"Reverse tabletop",sk:"Ardha Purvottanasana",k:"p",cue:"Hands behind you, fingers forward, feet under knees. Lift the hips level with the shoulders.",f:[172,185,-90,-90,-90,-90,0,-90,0,-90]},
+{id:"upplank",s:5,r:3.8,p:14,lv:2,b:30,mn:20,mx:45,n:"Upward plank",sk:"Purvottanasana",k:"p",cue:"Hands behind you, legs long; lift the hips into one straight line from shoulders to heels.",e:"Do reverse tabletop with the knees bent.",f:[158,190,-90,-90,-90,-90,-22,-22,-22,-22]},
+
+{id:"monkey",s:6,r:1.5,p:12,lv:3,b:45,mn:30,mx:75,n:"Splits",sk:"Hanumanasana",sd:"{S} leg forward|f1",k:"s",cue:"From half split, slide the front heel forward and the back knee back, hands on blocks, hips square.",h:"Lift the arms overhead.",f:[90,95,92,95,96,98,0,0,180,180]},
+{id:"frog",s:6,r:1.7,p:9,lv:2,b:60,mn:30,mx:90,n:"Frog pose",sk:"Mandukasana",k:"s",cue:"Knees wide, shins parallel, ankles in line with the knees; lower onto the forearms. Seen from above.",e:"Pad the knees and keep the knees closer.",f:[180,180,150,180,-150,180,90,0,-90,0],fl:"top"},
+{id:"revh2k",s:6,r:4.5,p:10,lv:2,b:45,mn:30,mx:60,n:"Revolved head-to-knee",sk:"Parivrtta Janu Sirsasana",sd:"Lean over the {s} leg|f1",k:"s",cue:"One leg wide and long, the other bent in. Lean sideways over the long leg and reach the top arm over the ear.",f:[40,50,-20,-15,50,20,0,0,200,-10],fl:"front"},
+{id:"firelog",s:6,r:6.5,p:11,lv:2,b:45,mn:30,mx:75,n:"Fire log",sk:"Agnistambhasana",sd:"{S} shin on top|f1",k:"s",cue:"Stack the shins parallel to the front of the mat, ankle over knee, and hinge forward gently.",e:"Sit cross-legged with a cushion under the top knee.",f:[90,90,-70,-80,-110,-100,15,175,165,5],fl:"front"},
+{id:"smt",s:6,r:7.5,p:6,lv:1,b:45,mn:30,mx:60,n:"Seated spinal twist",sk:"Ardha Matsyendrasana",sd:"Twist to the {s}|k1",k:"s",cue:"One foot planted outside the other knee; hug the knee with the opposite arm, other hand behind you, and turn on the exhale.",f:[90,95,-80,-95,-20,-40,75,-115,185,0],fl:"front"},
+{id:"saddle",s:6,r:7.8,p:13,lv:3,b:60,mn:30,mx:90,n:"Reclining hero",sk:"Supta Virasana",k:"s",cue:"From hero pose, lean back onto the forearms and then the back if the knees allow. Arms overhead or by the sides.",h:"Reach the arms overhead and stay for longer.",f:[176,180,170,175,172,178,0,180,0,180]},
+{id:"rhtoe",s:6,r:8,p:7,lv:1,b:45,mn:30,mx:75,n:"Reclined hand-to-big-toe",sk:"Supta Padangusthasana",sd:"{S} leg up|f1",k:"s",cue:"Lying on your back, loop a strap around one foot and lift the leg; the other leg stays long on the floor.",fl:"strap",f:[180,180,60,50,-5,0,90,90,0,0]},
+{id:"fig4",s:6,r:8.5,p:8,lv:1,b:45,mn:30,mx:75,n:"Reclined figure four",sk:"Supta Kapotasana",sd:"{S} ankle over {o} knee|f1",k:"s",cue:"Lying on your back, cross one ankle over the other knee and draw the legs in, hands behind the thigh.",f:[180,180,60,20,60,20,60,170,110,20]},
+
+{id:"bow",s:7,r:1.3,p:5,lv:2,b:30,mn:20,mx:45,n:"Bow pose",sk:"Dhanurasana",k:"p",cue:"Lying on your belly, bend the knees and hold the ankles; kick into the hands to lift the chest and thighs.",e:"Hold one ankle at a time.",f:[40,50,166,166,166,166,160,50,160,50]},
+{id:"updogh",s:7,r:1.5,p:6,lv:2,b:30,mn:20,mx:45,n:"Upward dog hold",sk:"Urdhva Mukha Svanasana",k:"p",cue:"Hands under the shoulders, arms straight, thighs lifted off the floor, chest open and shoulders down.",e:"Do sphinx or low cobra instead.",f:UD},
+{id:"sstand",s:7,r:3.3,p:7,lv:3,b:60,mn:30,mx:120,n:"Shoulder stand",sk:"Salamba Sarvangasana",k:"p",cue:"Only if you already practise it: shoulders on a folded blanket, hands supporting the back, legs up. Never turn the head. Skip it with neck or blood-pressure issues.",h:"Stay for up to two minutes.",f:[-90,180,180,60,180,60,90,90,90,90]},
+{id:"plow",s:7,r:3.5,p:8,lv:3,q:"sstand",b:45,mn:30,mx:90,n:"Plow pose",sk:"Halasana",k:"s",cue:"From shoulder stand, lower the feet over the head toward the floor, arms long behind you. Keep the neck still.",f:[-85,180,0,0,0,0,-142,-142,-142,-142]},
+
+{id:"supchild",s:8,r:0.5,p:5,lv:1,b:60,mn:30,mx:120,n:"Supported child's pose",sk:"Salamba Balasana",k:"r",cue:"Knees wide, a bolster or pillows lengthwise under the chest and head, arms resting alongside.",f:[-10,-10,190,185,190,185,-35,180,-35,180]},
+{id:"crest",s:8,r:1.5,p:3,lv:1,b:60,mn:30,mx:120,n:"Constructive rest",sk:"Supta Tadasana variation",k:"r",cue:"Lie on your back, feet wide, knees resting together, hands on the belly. Let the low back soften.",f:[180,180,20,-10,20,-10,50,-80,50,-80]},
+{id:"nadi",s:8,r:3.5,p:4,lv:1,b:90,mn:45,mx:180,n:"Alternate nostril breathing",sk:"Nadi Shodhana",k:"r",cue:"Sit tall. Close the right nostril with the thumb and breathe in left; close the left with the ring finger and breathe out right; continue alternating.",f:[90,90,40,178,-120,-150,10,190,170,-10],fl:"front"}
+);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Builds a session: phases in fixed order, always-included poses plus optional ones by priority, holds fitted to each phase's time.
+function build(len,lev,seed,Teff){
+  const T=Teff||len*60,W=WT[lev],R=rng(seed*7919+lev*131+len),HF={p:[.8,1,1.25][lev],b:[.85,1,1.2][lev]};
+  let full=true;
+  const secs=SECS.map(([nm,sub],si)=>{
+    const B=W[si]*T,elig=LIB.filter(p=>p.s===si&&!(lev===0&&p.lv===3));
+    const base=p=>p.per?p.b:p.b*(HF[p.k]||1);
+    const cost=(p,h)=>(p.per?h*p.per:h)*(p.sd?2:1);
+    const sel=elig.filter(p=>p.m);
+    let used=sel.reduce((a,p)=>a+cost(p,base(p)),0);
+    const opt=elig.filter(p=>!p.m).map(p=>({p,o:(seed?p.p*.35+R()*10:p.p)+(lev===0&&p.lv>=2?6:0)-(lev===2?(p.lv===3?5:p.lv===2?2.5:0):0)})).sort((x,y)=>x.o-y.o).map(x=>x.p);
+    for(const p of opt){
+      if(sel.includes(p))continue;
+      const need=p.q&&!sel.some(x=>x.id===p.q)?elig.find(x=>x.id===p.q):null;
+      if(p.q&&!sel.some(x=>x.id===p.q)&&!need){full=false;continue}
+      const c=cost(p,base(p))+(need?cost(need,base(need)):0);
+      if(used+c<=B*1.04){if(need)sel.push(need);sel.push(p);used+=c}else full=false;
+    }
+    sel.sort((x,y)=>x.r-y.r);
+    let h=sel.map(base);
+    const total=()=>sel.reduce((a,p,i)=>a+cost(p,h[i]),0);
+    for(const relax of[1,1.5,2.2]){
+      for(let it=0;it<8;it++){
+        const diff=B-total();
+        if(Math.abs(diff)<2)break;
+        const free=sel.map((p,i)=>diff>0?h[i]<p.mx*relax-1e-6:h[i]>p.mn+1e-6);
+        const fs=sel.reduce((a,p,i)=>a+(free[i]?cost(p,h[i]):0),0);
+        if(!fs)break;
+        const g=1+diff/fs;
+        h=h.map((v,i)=>free[i]?Math.min(sel[i].mx*relax,Math.max(sel[i].mn,v*g)):v);
+      }
+      if(Math.abs(B-total())<2)break;
+    }
+    h=h.map((v,i)=>sel[i].per?Math.max(sel[i].mn,Math.round(v)):Math.max(sel[i].mn,Math.round(v/5)*5));
+    let rem=Math.round((B-total())/5)*5,guard=0;
+    const idx=sel.map((p,i)=>i).filter(i=>!sel[i].per).sort((x,y)=>h[y]-h[x]);
+    while(Math.abs(rem)>=5&&idx.length&&guard++<60){
+      let moved=false;
+      for(const i of idx){
+        const p=sel[i],st=(p.sd?10:5)*Math.sign(rem);
+        if(Math.abs(rem)<Math.abs(st))continue;
+        const nv=h[i]+st/(p.sd?2:1);
+        if(nv<p.mn||nv>p.mx*2.2)continue;
+        h[i]=nv;rem-=st;moved=true;
+        if(Math.abs(rem)<5)break;
+      }
+      if(!moved)break;
+    }
+    return[nm,sub,sel.map((p,i)=>[p.per?p.n.replace("{r}",h[i]+(h[i]===1?" round":" rounds")):p.n,p.sk,p.per?h[i]*p.per:h[i],p.sd||0,p.k,p.cue,p.f,p.fl||"",lev===0?(p.e||""):lev===2?(p.h||""):"",p.id])];
+  });
+  return{secs,full};
+}
+/*DATAEND*/
+const C={s:"var(--str)",b:"var(--bal)",p:"var(--pow)",r:"var(--rest)"},TN={s:"Stretch",b:"Balance",p:"Power",r:"Breath & rest"};
+const LENS=[40,50,60,70,80,90];
+const $=i=>document.getElementById(i);
+const f=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fm=s=>Math.round(s/60)+" min";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const GAPS=[0,5,10,15,-1],GAPN=["None","5 s","10 s","15 s","Wait for me"];
+let set={len:80,lev:1,seed:0,gap:5},GAP=5,startT=[],secA=[],secB=[];
+try{const v=JSON.parse(localStorage.getItem("yogaSet")||"null");if(v&&LENS.includes(v.len)&&[0,1,2].includes(v.lev))set={len:v.len,lev:v.lev,seed:Math.max(0,v.seed|0),gap:GAPS.includes(v.gap)?v.gap:5}}catch(e){}
+const skey=()=>set.len+"-"+set.lev+"-"+set.seed+"-"+set.gap;
+let S=[],Q=[],tot=0,secT=[],btns=[],segs=[];
+let st={i:0,r:0,run:false,tr:0};
+const save=()=>{try{localStorage.setItem("yogaPos",JSON.stringify({k:skey(),i:st.i,r:st.r}));localStorage.setItem("yogaSet",JSON.stringify(set))}catch(e){}};
+
+// figure in the ring
+const figEl=$("fig");
+let curF=[MT],curFl="",curM=false,curMk=null,stepI=-1,t0=0,raf=0,figI=-1;
+const paint=a=>{figEl.innerHTML=figSvg(a,curFl,curM,true,curMk).s};
+const stepCap=i=>{if(i===stepI)return;stepI=i;const c=curF[i]&&curF[i][10];$("step").textContent=c||""};
+function loop(now){
+  const n=curF.length,per=1700,tw=600,el=(now-t0)%(per*n),i=Math.floor(el/per),ph=el%per;
+  let t=ph<per-tw?0:(ph-per+tw)/tw;
+  t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const A=curF[i].slice(0,10),B=curF[(i+1)%n];
+  stepCap(i);
+  paint(A.map((v,j)=>v+((((B[j]-v)%360)+540)%360-180)*t));
+  raf=requestAnimationFrame(loop);
+}
+function setFig(){
+  const q=Q[st.i];figI=st.i;curF=q.fig;curFl=q.fl;curM=q.side==="Right side";curMk=q.mk||null;stepI=-1;t0=performance.now();
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  figEl.setAttribute("aria-label",VN[viewOf(q.fl)]+" drawing of "+q.n+(q.sp?", "+q.sp.toLowerCase():""));
+  $("view").textContent=VN[viewOf(q.fl)];
+  paint(curF[0].slice(0,10));stepCap(curF.length>1&&RM?-1:0);
+  if(curF.length>1&&!RM)raf=requestAnimationFrame(loop);
+}
+
+// building the session from the chosen settings
+const thumb=(fg,fl)=>{const{s,box}=figSvg(nf(fg)[0].slice(0,10),fl||"",false,false);const[x0,y0,x1,y1]=box;return `<svg class="th fig" viewBox="${(x0-3).toFixed(1)} ${(y0-3).toFixed(1)} ${(x1-x0+6).toFixed(1)} ${(y1-y0+6).toFixed(1)}" aria-hidden="true">${s}</svg>`};
+function apply(){
+  GAP=set.gap>0?set.gap:0;
+  let n=0,res;
+  for(let k=0;k<3;k++){res=build(set.len,set.lev,set.seed,set.len*60-n*GAP);n=res.secs.reduce((a,s)=>a+s[2].reduce((b,p)=>b+(p[3]?2:1),0),0)-1}
+  S=res.secs;
+  Q=[];
+  S.forEach(([sec,sub,ps],si)=>ps.forEach(([n,sk,t,sd,k,cue,fg,fl,tip,id],pi)=>{
+    const o={si,pi,n,sk,t,k,cue,tip,id,fig:nf(fg),fl:fl||""};
+    if(sd){const[ph,mk]=sd.split("|"),w=(A,a,b)=>ph.replace("{S}",A).replace("{s}",a).replace("{o}",b);
+      Q.push({...o,side:"Right side",sp:w("Right","right","left"),mk:[mk,"R"]});Q.push({...o,side:"Left side",sp:w("Left","left","right"),mk:[mk,"L"]})}
+    else Q.push({...o,side:""});
+  }));
+  let acc=0;startT=Q.map(q=>{const t0=acc;acc+=q.t+GAP;return t0});tot=acc-GAP;
+  secT=S.map((s,i)=>Q.filter(q=>q.si===i).reduce((a,q)=>a+q.t,0));
+  secA=S.map((s,i)=>startT[Q.findIndex(q=>q.si===i)]);
+  secB=S.map((s,i)=>{let k=-1;Q.forEach((q,j)=>{if(q.si===i)k=j});return startT[k]+Q[k].t});
+  $("gapSeg").innerHTML=GAPS.map((g,i)=>`<button data-gap="${g}" aria-pressed="${g===set.gap}">${GAPN[i]}</button>`).join("");
+  $("title").textContent=set.len+"-minute yoga flow";
+  $("sum").textContent=set.len+" min · "+LV[set.lev]+(set.seed?" · variation "+set.seed:"");
+  $("lenSeg").innerHTML=LENS.map(l=>`<button data-len="${l}" aria-pressed="${l===set.len}">${l}</button>`).join("");
+  $("levSeg").innerHTML=LV.map((l,i)=>`<button data-lev="${i}" aria-pressed="${i===set.lev}">${l}</button>`).join("");
+  $("std").setAttribute("aria-pressed",String(!set.seed));$("shuf").setAttribute("aria-pressed",String(!!set.seed));
+  $("varNote").textContent=set.seed?`Variation ${set.seed}: optional poses picked in a different order. Press again for another.`:"Standard picks the core poses for each phase first, then the most useful extras that fit.";
+  $("list").innerHTML=S.map(([sec,sub,ps],si)=>{
+    const it=ps.map(([n,sk,t,sd,k,cue,fg,fl],pi)=>{
+      const qi=Q.findIndex(q=>q.si===si&&q.pi===pi);
+      return `<li><button data-q="${qi}">${thumb(fg,fl)}<span><span class="pn">${n}</span><span class="ps">${sk} &middot; <i class="dot sm" style="background:${C[k]}"></i>${TN[k]}</span></span><span class="pt">${f(t)}${sd?" each side":""}</span></button></li>`}).join("");
+    return `<div class="sec"><h3>${si+1}. ${sec} <span>${sub} &middot; ${f(secT[si])}</span></h3><ol class="cols">${it}</ol></div>`}).join("");
+  $("bar").innerHTML=secT.map((t,i)=>`<div style="flex:${secB[i]-secA[i]}" title="${S[i][0]}"><i></i></div>`).join("");
+  $("barl").innerHTML=secT.map((t,i)=>`<span style="flex:${secB[i]-secA[i]}">${S[i][0]}</span>`).join("");
+  btns=[...document.querySelectorAll("#list button")];
+  segs=[...document.querySelectorAll("#bar i")];
+  btns.forEach(b=>b.onclick=()=>{go(+b.dataset.q,"user");if(!full)$("player").scrollIntoView({behavior:"smooth"})});
+  figI=-1;
+}
+function change(k,v){
+  if(k!=="seed"&&set[k]===v)return;
+  set[k]=v;
+  st.run=false;st.tr=0;wake(false);
+  apply();st.i=0;st.r=Q[0].t;draw();save();
+}
+$("lenSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)change("len",+b.dataset.len)});
+$("levSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)change("lev",+b.dataset.lev)});
+$("gapSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const g=+b.dataset.gap;if(g===set.gap)return;
+  const cur=Q[st.i];set.gap=g;apply();
+  const k=Q.findIndex(q=>q.id===cur.id&&q.side===cur.side);st.i=k>=0?k:Math.min(st.i,Q.length-1);
+  st.r=Math.min(st.r,Q[st.i].t);st.tr=Math.min(st.tr,GAP);draw();save();
+});
+$("std").onclick=()=>{if(set.seed)change("seed",0)};
+$("shuf").onclick=()=>change("seed",set.seed+1);
+document.addEventListener("click",e=>{const d=$("setup");if(d.open&&!e.composedPath().includes(d))d.open=false});
+
+// sound and speech
+const arc=$("arc"),L=2*Math.PI*92;arc.style.strokeDasharray=L;
+let ac=null;
+const ding=()=>{if(!$("chime").checked)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=990;o.type="sine";g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.22,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.8);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.9)}catch(e){}};
+const chime=()=>{if(!$("chime").checked)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.18].forEach((d,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=j?880:660;o.type="sine";g.gain.setValueAtTime(0,ac.currentTime+d);g.gain.linearRampToValueAtTime(.25,ac.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+1.4);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+1.5)})}catch(e){}};
+// keep a reference to the utterance (Chrome drops unreferenced ones) and wait a moment after cancel() before speak()
+let utt=null,vo=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices();vo=vs.find(v=>/^en[-_]/i.test(v.lang)&&v.localService)||vs.find(v=>/^en/i.test(v.lang))||vs[0]||null}catch(e){}};
+if(window.speechSynthesis){pickV();try{speechSynthesis.addEventListener("voiceschanged",pickV)}catch(e){}}
+const say=(q,pre)=>{
+  const ss=window.speechSynthesis;
+  if(!$("voice").checked||!ss)return;
+  try{
+    utt=new SpeechSynthesisUtterance((pre||"")+q.n.replace(/, .*$/,"")+(q.sp?". "+q.sp:""));
+    utt.rate=.95;utt.lang=vo?vo.lang:"en-US";if(vo)utt.voice=vo;
+    const u=utt;
+    if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>{try{ss.resume();ss.speak(u)}catch(e){}},120)}
+    else{ss.resume();ss.speak(u)}
+  }catch(e){}
+};
+$("voice").addEventListener("change",e=>{
+  const ss=window.speechSynthesis,m=$("vmsg");
+  if(!e.target.checked){m.textContent="";try{ss&&ss.cancel()}catch(x){}return}
+  if(!ss){m.textContent="This browser can't speak. Try Chrome, Edge or Safari.";return}
+  m.textContent="";say(Q[st.i]);
+  setTimeout(()=>{pickV();if(!vo&&$("voice").checked)m.textContent="No speech voices found in this browser. Try Chrome, Edge or Safari, and check your volume."},1500);
+});
+
+// full screen: timer beside a list that follows the current pose
+const app=$("app"),seqEl=$("seq");
+let full=false;
+function follow(instant){
+  const b=btns.find(x=>x.classList.contains("on"));
+  if(!full||!b)return;
+  const top=b.getBoundingClientRect().top-seqEl.getBoundingClientRect().top+seqEl.scrollTop-seqEl.clientHeight/2+b.offsetHeight/2;
+  seqEl.scrollTo({top:Math.max(0,top),behavior:instant||RM?"auto":"smooth"});
+}
+function setFull(on){
+  full=on;app.classList.toggle("full",on);
+  document.body.style.overflow=on?"hidden":"";
+  $("fs").textContent=on?"Exit full screen":"Full screen";
+  if(on)requestAnimationFrame(()=>follow(true));
+}
+
+function draw(){
+  const q=Q[st.i];
+  const changed=figI!==st.i;
+  if(changed)setFig();
+  const prep=st.tr>0;
+  $("player").classList.toggle("prep",prep);
+  $("prepbox").hidden=!prep;
+  if(prep)$("preptxt").textContent=`Get ready · starts in ${Math.ceil(st.tr)} s`;
+  $("sec").textContent=(prep?"Up next · ":"")+`${q.si+1}. ${S[q.si][0]}`;
+  const tg=$("tag");tg.textContent=TN[q.k];tg.style.background=C[q.k];
+  $("name").textContent=q.n;$("skt").textContent=q.sk;$("cue").textContent=q.cue;
+  const tp=$("tip");tp.textContent="";if(q.tip){const b=document.createElement("b");b.textContent=set.lev===0?"Easier option: ":"Challenge: ";tp.append(b,q.tip)}
+  $("side").textContent=q.sp||"";$("clock").textContent=f(prep?Math.ceil(st.tr):st.r);
+  arc.style.strokeDashoffset=prep?L*(1-st.tr/Math.max(GAP,1)):L*(1-st.r/q.t);
+  const nq=Q[st.i+1];
+  $("next").innerHTML=nq?`Next: <b></b>`:"Last pose — enjoy the stillness.";
+  if(nq)$("next").querySelector("b").textContent=nq.n+(nq.sp?" ("+nq.sp.toLowerCase()+")":"");
+  $("play").textContent=st.run?"Pause":(st.i===0&&st.r===Q[0].t?"Start":"Resume");
+  const done=Math.max(0,prep?startT[st.i]-st.tr:startT[st.i]+(q.t-st.r));
+  $("el").textContent=f(done)+" done";$("left").textContent=f(tot-done)+" left";
+  secT.forEach((t,i)=>{segs[i].style.width=Math.max(0,Math.min(1,(done-secA[i])/Math.max(1,secB[i]-secA[i])))*100+"%"});
+  btns.forEach(b=>{const qi=+b.dataset.q,a=Q[qi];const on=a.si===q.si&&a.pi===q.pi;b.classList.toggle("on",on);b.classList.toggle("done",!on&&qi<st.i);
+    if(on){const two=!!q.side,el=(q.side==="Left side"?q.t:0)+(prep?0:q.t-st.r);b.style.setProperty("--p",Math.min(100,el/(two?2*q.t:q.t)*100).toFixed(1)+"%")}});
+  if(changed)follow(false);
+}
+function go(i,how){
+  st.i=Math.max(0,Math.min(Q.length-1,i));st.r=Q[st.i].t;st.tr=0;draw();save();
+  if(how==="auto"){chime();say(Q[st.i])}
+  else if(how==="user"){if(st.run)chime();say(Q[st.i])}
+}
+let lock=null;
+const wake=async on=>{try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}};
+let last=0;
+function tick(){
+  if(!st.run)return;
+  const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(st.tr>0){st.tr-=dt;if(st.tr<=0){st.tr=0;ding()}draw();return}
+  st.r-=dt;
+  if(st.r<=0){
+    if(st.i>=Q.length-1){st.r=0;st.run=false;chime();wake(false);draw();save();return}
+    if(GAP>0){st.i++;st.r=Q[st.i].t;st.tr=GAP;chime();say(Q[st.i],"Next: ");draw();save();return}
+    go(st.i+1,"auto");
+    if(set.gap<0){st.run=false;wake(false);draw();return}
+  }
+  draw();
+  if(Math.floor(st.r)%5===0)save();
+}
+setInterval(tick,250);
+const toggle=()=>{st.run=!st.run;last=performance.now();if(st.run){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(GAP>0&&st.i===0&&st.r===Q[0].t&&st.tr===0){st.tr=GAP;say(Q[0],"First: ")}else say(Q[st.i]);wake(true)}else wake(false);draw()};
+// skip the rest of the gap and start the previewed pose
+$("gonow").onclick=()=>{st.tr=0;if(!st.run){st.run=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}wake(true)}last=performance.now();ding();draw()};
+$("play").onclick=toggle;
+$("prev").onclick=()=>go(st.r<Q[st.i].t-3?st.i:st.i-1,"user");
+$("nxt").onclick=()=>go(st.i+1,"user");
+$("rst").onclick=()=>{st.run=false;wake(false);go(0,"")};
+$("fs").onclick=()=>{
+  if(full){if(document.fullscreenElement){const p=document.exitFullscreen();p&&p.catch&&p.catch(()=>setFull(false))}else setFull(false);return}
+  let p=null;try{p=app.requestFullscreen?app.requestFullscreen():null}catch(e){p=null}
+  if(p&&p.catch)p.catch(()=>setFull(true));else setFull(true);
+};
+document.addEventListener("fullscreenchange",()=>setFull(!!document.fullscreenElement));
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="SUMMARY"){e.preventDefault();toggle()}else if(e.key==="ArrowRight")$("nxt").click();else if(e.key==="ArrowLeft")$("prev").click();else if(e.key==="Enter"&&st.tr>0&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="SUMMARY")$("gonow").click();else if(e.key==="Escape"){const d=$("setup");if(d.open)d.open=false;else if(full&&!document.fullscreenElement)setFull(false)}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&st.run)wake(true)});
+addEventListener("claude:export",e=>e.detail.setRows("#list",Q.map(q=>({Section:S[q.si][0],Pose:q.n,Sanskrit:q.sk,Side:q.sp||"",Time:f(q.t),Focus:TN[q.k],Cue:q.cue}))));
+
+// start: rebuild the saved settings and resume the saved position if it belongs to them
+if(matchMedia("(min-width: 641px)").matches===false)$("setup").open=false;
+apply();
+st.i=0;st.r=Q[0].t;
+try{const v=JSON.parse(localStorage.getItem("yogaPos")||"null");if(v&&v.k===skey()&&Q[v.i]){st.i=v.i;st.r=Math.min(v.r,Q[v.i].t)}}catch(e){}
+const h=window.claude?.hot;
+const boot=d=>{
+  if(d&&d.set&&LENS.includes(d.set.len)){set={gap:5,...d.set};apply();if(Q[d.i]){st.i=d.i;st.r=Math.min(d.r,Q[d.i].t);st.tr=Math.min(d.tr||0,GAP)}}
+  draw();
+};
+h?.snapshot?.(()=>({set,i:st.i,r:st.r,tr:st.tr}));
+h?.ready?h.ready(boot):boot(h?.data);
+}
+</script>
+</body>
+</html>
